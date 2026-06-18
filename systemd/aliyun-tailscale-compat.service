@@ -1,0 +1,12 @@
+[Unit]
+Description=Allow Alibaba Cloud 100.x replies before Tailscale 100.64/10 drop
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aliyun-tailscale-compat.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
