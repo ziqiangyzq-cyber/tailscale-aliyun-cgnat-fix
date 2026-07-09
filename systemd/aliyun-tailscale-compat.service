@@ -6,7 +6,10 @@ Wants=network-online.target tailscaled.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/aliyun-tailscale-compat.sh
-RemainAfterExit=yes
+# NOTE: do NOT set RemainAfterExit=yes. If this oneshot stays "active (exited)"
+# forever, the timer can never re-trigger it (starting an already-active unit is
+# a no-op), the timer's next elapse becomes infinity, and the rule is never
+# re-asserted. The service must return to inactive after each run.
 
 [Install]
 WantedBy=multi-user.target

@@ -65,7 +65,9 @@ curl -s --max-time 5 http://100.100.100.200/latest/meta-data/instance-id   # 应
 
 `tailscaled` 会**周期性重新同步防火墙**，每次把自己的 `jump ts-input` 重新插到 `INPUT` 顶端，又把 `ACCEPT` 挤到 `drop` 下面，于是问题复发。开机跑一次不够——定时器每 60 秒把规则顶回最上面。
 
-> **重要**：现代发行版的 `filter` 表由 `iptables-nft` 托管，**必须用 `iptables` 命令加规则**，用原生 `nft` 加的会被其它工具（Tailscale、Docker）重新同步时冲掉。
+> **定时器的坑(本仓库已修)**:被触发的 service 必须是纯 `oneshot`,**不能**加 `RemainAfterExit=yes`;定时器要用 `OnCalendar` 而不是 `OnUnitActiveSec`。如果 oneshot 一直停在 `active (exited)`,定时器就永远无法再触发它(对已 active 的单元执行 start 是空操作),它的下一次触发时间会变成 `infinity`——结果只在开机跑一次就悄悄哑火,之后只能撑到 `tailscaled` 下一次重新同步为止。
+
+> **重要**:现代发行版的 `filter` 表由 `iptables-nft` 托管，**必须用 `iptables` 命令加规则**，用原生 `nft` 加的会被其它工具（Tailscale、Docker）重新同步时冲掉。
 
 ## 安全权衡
 

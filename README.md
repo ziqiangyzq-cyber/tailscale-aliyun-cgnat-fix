@@ -69,6 +69,13 @@ curl -s --max-time 5 http://100.100.100.200/latest/meta-data/instance-id   # sho
 at the top of `INPUT`**, pushing the `ACCEPT` back below the `drop`, so the problem
 returns. A one-shot rule at boot is not enough — the timer re-asserts it every 60s.
 
+> **Timer gotcha (fixed here):** the triggered service must be a plain `oneshot`
+> **without** `RemainAfterExit=yes`, and the timer must use `OnCalendar` rather
+> than `OnUnitActiveSec`. If the oneshot lingers in `active (exited)`, the timer
+> can never re-trigger it (starting an already-active unit is a no-op) and its
+> next elapse becomes `infinity` — so it fires once at boot and then silently
+> stops, leaving you protected only until `tailscaled`'s next re-sync.
+
 > **Important:** the `filter` table is managed by `iptables-nft` on most modern
 > distros. Add rules with the **`iptables`** command — raw `nft` additions get
 > clobbered when other tools (Tailscale, Docker) re-sync.

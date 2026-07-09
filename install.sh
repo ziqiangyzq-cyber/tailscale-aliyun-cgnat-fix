@@ -14,7 +14,12 @@ install -m 0644 "$SRC_DIR/systemd/aliyun-tailscale-compat.timer"   /etc/systemd/
 
 echo "==> Enabling service + timer"
 systemctl daemon-reload
-systemctl enable --now aliyun-tailscale-compat.service aliyun-tailscale-compat.timer
+systemctl enable aliyun-tailscale-compat.service aliyun-tailscale-compat.timer
+# Use restart (not enable --now) so re-running this installer repairs an
+# existing install: a oneshot already stuck in "active (exited)" would ignore a
+# plain start, leaving the timer unable to re-trigger it.
+systemctl restart aliyun-tailscale-compat.service
+systemctl restart aliyun-tailscale-compat.timer
 
 echo "==> Verifying"
 if curl -s --max-time 5 http://100.100.100.200/latest/meta-data/instance-id >/dev/null; then

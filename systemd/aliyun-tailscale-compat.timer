@@ -2,9 +2,15 @@
 Description=Re-assert Aliyun/Tailscale 100.x compatibility rule every minute
 
 [Timer]
+# Wall-clock every minute. We deliberately avoid OnUnitActiveSec= here: it is
+# measured from the triggered unit's last-activated timestamp, which does not
+# advance for a oneshot that lingers in "active (exited)", so the timer stops
+# re-arming. OnCalendar is independent of the service's state and always
+# schedules the next run.
 OnBootSec=30s
-OnUnitActiveSec=60s
+OnCalendar=*:*:00
 AccuracySec=5s
+Persistent=true
 
 [Install]
 WantedBy=timers.target
